@@ -1,15 +1,26 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: IT Infrastructure Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: servers
+    description: Server management
+  - name: metrics
+    description: Performance metrics
+  - name: alerts
+    description: Alert management
+  - name: recommendations
+    description: AI-powered recommendations
+  - name: tasks
+    description: Automation tasks
+  - name: network
+    description: Network devices
 paths:
   /healthz:
     get:
@@ -24,6 +35,285 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /servers:
+    get:
+      operationId: listServers
+      tags: [servers]
+      summary: List all managed servers
+      responses:
+        "200":
+          description: List of servers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Server"
+    post:
+      operationId: createServer
+      tags: [servers]
+      summary: Add a new server
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServerRequest"
+      responses:
+        "201":
+          description: Server created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Server"
+
+  /servers/{id}:
+    get:
+      operationId: getServer
+      tags: [servers]
+      summary: Get server details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Server details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Server"
+    put:
+      operationId: updateServer
+      tags: [servers]
+      summary: Update server
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServerRequest"
+      responses:
+        "200":
+          description: Server updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Server"
+    delete:
+      operationId: deleteServer
+      tags: [servers]
+      summary: Remove server
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Server deleted
+
+  /metrics:
+    get:
+      operationId: listMetrics
+      tags: [metrics]
+      summary: Get latest metrics for all servers
+      responses:
+        "200":
+          description: List of metrics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Metric"
+
+  /metrics/{serverId}:
+    get:
+      operationId: getServerMetrics
+      tags: [metrics]
+      summary: Get metrics history for a server
+      parameters:
+        - name: serverId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: hours
+          in: query
+          schema:
+            type: integer
+            default: 24
+      responses:
+        "200":
+          description: Metrics history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Metric"
+
+  /alerts:
+    get:
+      operationId: listAlerts
+      tags: [alerts]
+      summary: List all alerts
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, resolved, all]
+            default: active
+      responses:
+        "200":
+          description: List of alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+
+  /alerts/{id}/resolve:
+    post:
+      operationId: resolveAlert
+      tags: [alerts]
+      summary: Resolve an alert
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Alert resolved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+
+  /recommendations:
+    get:
+      operationId: listRecommendations
+      tags: [recommendations]
+      summary: Get AI-powered infrastructure recommendations
+      responses:
+        "200":
+          description: List of recommendations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Recommendation"
+
+  /recommendations/generate:
+    post:
+      operationId: generateRecommendations
+      tags: [recommendations]
+      summary: Generate new AI recommendations based on current metrics
+      responses:
+        "200":
+          description: Generated recommendations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Recommendation"
+
+  /tasks:
+    get:
+      operationId: listTasks
+      tags: [tasks]
+      summary: List automation tasks
+      responses:
+        "200":
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AutomationTask"
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Create a new automation task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTaskRequest"
+      responses:
+        "201":
+          description: Task created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationTask"
+
+  /tasks/{id}/run:
+    post:
+      operationId: runTask
+      tags: [tasks]
+      summary: Execute an automation task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Task execution result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationTask"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [metrics]
+      summary: Get dashboard summary statistics
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /network:
+    get:
+      operationId: listNetworkDevices
+      tags: [network]
+      summary: List network devices
+      responses:
+        "200":
+          description: List of network devices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NetworkDevice"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +324,320 @@ components:
       required:
         - status
 
+    Server:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        hostname:
+          type: string
+        ipAddress:
+          type: string
+        os:
+          type: string
+        role:
+          type: string
+          enum: [web, database, cache, storage, monitoring, other]
+        status:
+          type: string
+          enum: [online, offline, warning, maintenance]
+        location:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - hostname
+        - ipAddress
+        - os
+        - role
+        - status
+        - location
+        - createdAt
+        - updatedAt
+
+    CreateServerRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        hostname:
+          type: string
+        ipAddress:
+          type: string
+        os:
+          type: string
+        role:
+          type: string
+          enum: [web, database, cache, storage, monitoring, other]
+        status:
+          type: string
+          enum: [online, offline, warning, maintenance]
+        location:
+          type: string
+      required:
+        - name
+        - hostname
+        - ipAddress
+        - os
+        - role
+        - status
+        - location
+
+    Metric:
+      type: object
+      properties:
+        id:
+          type: integer
+        serverId:
+          type: integer
+        serverName:
+          type: string
+        cpuUsage:
+          type: number
+        memoryUsage:
+          type: number
+        diskUsage:
+          type: number
+        networkIn:
+          type: number
+        networkOut:
+          type: number
+        uptime:
+          type: number
+        timestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - serverId
+        - serverName
+        - cpuUsage
+        - memoryUsage
+        - diskUsage
+        - networkIn
+        - networkOut
+        - uptime
+        - timestamp
+
+    Alert:
+      type: object
+      properties:
+        id:
+          type: integer
+        serverId:
+          type: integer
+        serverName:
+          type: string
+        severity:
+          type: string
+          enum: [critical, high, medium, low]
+        type:
+          type: string
+        message:
+          type: string
+        status:
+          type: string
+          enum: [active, resolved]
+        createdAt:
+          type: string
+          format: date-time
+        resolvedAt:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - id
+        - serverId
+        - serverName
+        - severity
+        - type
+        - message
+        - status
+        - createdAt
+
+    Recommendation:
+      type: object
+      properties:
+        id:
+          type: integer
+        serverId:
+          type: integer
+          nullable: true
+        serverName:
+          type: string
+          nullable: true
+        category:
+          type: string
+          enum: [performance, security, cost, availability, scaling]
+        priority:
+          type: string
+          enum: [critical, high, medium, low]
+        title:
+          type: string
+        description:
+          type: string
+        impact:
+          type: string
+        action:
+          type: string
+        status:
+          type: string
+          enum: [pending, applied, dismissed]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - category
+        - priority
+        - title
+        - description
+        - impact
+        - action
+        - status
+        - createdAt
+
+    AutomationTask:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum: [backup, restart, cleanup, update, monitor, custom]
+        schedule:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [idle, running, completed, failed, scheduled]
+        lastRun:
+          type: string
+          format: date-time
+          nullable: true
+        nextRun:
+          type: string
+          format: date-time
+          nullable: true
+        targetServers:
+          type: array
+          items:
+            type: integer
+        result:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - description
+        - type
+        - status
+        - targetServers
+        - createdAt
+
+    CreateTaskRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum: [backup, restart, cleanup, update, monitor, custom]
+        schedule:
+          type: string
+          nullable: true
+        targetServers:
+          type: array
+          items:
+            type: integer
+      required:
+        - name
+        - description
+        - type
+        - targetServers
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalServers:
+          type: integer
+        onlineServers:
+          type: integer
+        offlineServers:
+          type: integer
+        warningServers:
+          type: integer
+        activeAlerts:
+          type: integer
+        criticalAlerts:
+          type: integer
+        avgCpuUsage:
+          type: number
+        avgMemoryUsage:
+          type: number
+        avgDiskUsage:
+          type: number
+        pendingRecommendations:
+          type: integer
+        automationTasksToday:
+          type: integer
+      required:
+        - totalServers
+        - onlineServers
+        - offlineServers
+        - warningServers
+        - activeAlerts
+        - criticalAlerts
+        - avgCpuUsage
+        - avgMemoryUsage
+        - avgDiskUsage
+        - pendingRecommendations
+        - automationTasksToday
+
+    NetworkDevice:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [router, switch, firewall, loadbalancer, vpn, other]
+        ipAddress:
+          type: string
+        status:
+          type: string
+          enum: [online, offline, warning]
+        location:
+          type: string
+        bandwidth:
+          type: number
+        connectedDevices:
+          type: integer
+      required:
+        - id
+        - name
+        - type
+        - ipAddress
+        - status
+        - location
+        - bandwidth
+        - connectedDevices

@@ -1,0 +1,18 @@
+packages:
+  "recharts": "For interactive dashboard metrics visualization"
+  "framer-motion": "For page transitions and interactive elements"
+  "date-fns": "For date formatting in Russian locale"
+  "date-fns/locale": "For Russian localization"
+  "lucide-react": "For UI icons"
+  "clsx": "For conditional class names"
+  "tailwind-merge": "For tailwind class merging"
+
+images:
+  - path: "artifacts/it-infra/public/images/ai-bg.png"
+    description: "Dark, moody abstract background with glowing neural network nodes and subtle deep blue and purple data lines, representing AI and IT infrastructure, 8k resolution, highly detailed"
+    aspect_ratio: "16:9"
+
+notes:
+  - Expects @workspace/api-client-react hooks to be available
+  - Application is forced into a dark-mode professional tech aesthetic
+  - Russian language UI implemented as requested
